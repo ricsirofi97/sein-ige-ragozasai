@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Német Sein Quiz</title>
+<style>
+body { font-family: Arial; text-align: center; margin-top: 50px; }
+input { font-size: 20px; padding: 5px; }
+button { font-size: 18px; padding: 5px 10px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>Sein Quiz</h1>
+<p id="question"></p>
+
+<input type="text" id="answer" placeholder="Írd be..." autofocus>
+<br>
+<button onclick="checkAnswer()">OK</button>
+
+<p id="result"></p>
+<p>Pont: <span id="score">0</span></p>
+
+<script>
+let data = [
+  {de: "ich", hu: "én", verb: "bin"},
+  {de: "du", hu: "te", verb: "bist"},
+  {de: "er", hu: "ő (hímnem)", verb: "ist"},
+  {de: "sie (nő)", hu: "ő (nőnem)", verb: "ist"},
+  {de: "es", hu: "ez/az (semleges)", verb: "ist"},
+  {de: "wir", hu: "mi", verb: "sind"},
+  {de: "ihr", hu: "ti", verb: "seid"},
+  {de: "sie (többes)", hu: "ők", verb: "sind"},
+  {de: "Sie (udvarias)", hu: "Ön/Önök", verb: "sind"}
+];
+
+let current;
+let score = 0;
+let wrong = [];
+let mode;
+
+function newQuestion() {
+  if (wrong.length > 0 && Math.random() < 0.5) {
+    current = wrong[Math.floor(Math.random() * wrong.length)];
+  } else {
+    current = data[Math.floor(Math.random() * data.length)];
+  }
+
+  mode = Math.random() < 0.5 ? "de→verb" : "hu→full";
+
+  if (mode === "de→verb") {
+    document.getElementById("question").innerText = current.de + " → ?";
+  } else {
+    document.getElementById("question").innerText = current.hu + " → ?";
+  }
+
+  document.getElementById("answer").value = "";
+  document.getElementById("answer").focus();
+}
+
+function checkAnswer() {
+  let userRaw = document.getElementById("answer").value.trim();
+  let user = userRaw.toLowerCase();
+
+  let correct;
+
+  if (mode === "de→verb") {
+    correct = current.verb;
+
+    if (user === correct) {
+      correctAnswer();
+    } else {
+      wrongAnswer(correct);
+    }
+
+  } else {
+    let expectedPronoun = current.de.split(" ")[0]; // pl. sie vagy Sie
+    let expectedFull = (expectedPronoun + " " + current.verb);
+
+    // 🔥 speciális Sie szabály
+    if (expectedPronoun === "Sie") {
+      if (userRaw === expectedFull) {
+        correctAnswer();
+      } else {
+        wrongAnswer(expectedFull);
+      }
+    } else {
+      if (user === expectedFull.toLowerCase()) {
+        correctAnswer();
+      } else {
+        wrongAnswer(expectedFull);
+      }
+    }
+  }
+
+  newQuestion();
+}
+
+function correctAnswer() {
+  document.getElementById("result").innerText = "✅ Helyes!";
+  score++;
+  document.getElementById("score").innerText = score;
+}
+
+function wrongAnswer(correct) {
+  document.getElementById("result").innerText = "❌ Helytelen! → " + correct;
+  score--;
+  document.getElementById("score").innerText = score;
+  wrong.push(current);
+}
+
+document.getElementById("answer").addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    checkAnswer();
+  }
+});
+
+newQuestion();
+</script>
+
+</body>
+</html>
