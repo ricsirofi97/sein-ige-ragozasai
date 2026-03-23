@@ -7,12 +7,14 @@
 body { font-family: Arial; text-align: center; margin-top: 50px; }
 input { font-size: 20px; padding: 5px; }
 button { font-size: 18px; padding: 5px 10px; margin-top: 10px; }
+#hint { color: #555; font-style: italic; margin-bottom: 10px; }
 </style>
 </head>
 <body>
 
 <h1>Sein Quiz</h1>
 <p id="question"></p>
+<p id="hint"></p>
 
 <input type="text" id="answer" placeholder="Írd be..." autofocus>
 <br>
@@ -50,8 +52,14 @@ function newQuestion() {
 
   if (mode === "de→verb") {
     document.getElementById("question").innerText = current.de + " → ?";
+    document.getElementById("hint").innerText = "Tipp: csak az igealak kell (pl. bin, bist, ist, sind, seid).";
   } else {
     document.getElementById("question").innerText = current.hu + " → ?";
+    if (current.de.split(" ")[0] === "Sie") {
+      document.getElementById("hint").innerText = "Tipp: teljes alak kell, és figyelj a nagybetűre";
+    } else {
+      document.getElementById("hint").innerText = "Tipp: teljes alak kell, pl. ich bin.";
+    }
   }
 
   document.getElementById("answer").value = "";
@@ -74,10 +82,9 @@ function checkAnswer() {
     }
 
   } else {
-    let expectedPronoun = current.de.split(" ")[0]; // pl. sie vagy Sie
-    let expectedFull = (expectedPronoun + " " + current.verb);
+    let expectedPronoun = current.de.split(" ")[0];
+    let expectedFull = expectedPronoun + " " + current.verb;
 
-    // 🔥 speciális Sie szabály
     if (expectedPronoun === "Sie") {
       if (userRaw === expectedFull) {
         correctAnswer();
